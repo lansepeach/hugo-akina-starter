@@ -1,0 +1,61 @@
+/* Reading controls share the theme accent and typography. */
+.reading-meta, #searchHelp {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+}
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 2900;
+  background: var(--akina-main, #4c89bf);
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.search-result { overflow-wrap: anywhere; }
+.lightbox-trigger { cursor: zoom-in; }
+.lightbox-trigger:focus-visible { outline: 3px solid var(--akina-main, #4c89bf); }
+html:has(.image-lightbox[open]) { overflow: hidden !important; }
+.image-lightbox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: white;
+  text-align: center;
+}
+.image-lightbox::backdrop { background: rgba(12, 23, 36, .90); }
+.image-lightbox img {
+  display: block;
+  margin: auto;
+  max-width: 94vw;
+  max-height: 78vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+.image-lightbox p { max-width: 88vw; margin: 8px auto; overflow-wrap: anywhere; }
+.image-lightbox p:empty { display: none; }
+.image-lightbox button {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  font: 30px/1 sans-serif;
+  color: white;
+  background: rgba(255,255,255,.15);
+  cursor: pointer;
+}
+.not-found { text-align: center; padding: 12vh 1em; }
+.not-found h1, .not-found a, .not-found button { color: var(--akina-main, #4c89bf); }
+.not-found button { border: 0; background: none; font: inherit; padding: 0; cursor: pointer; }
+body.home #main .post-list .post-entry > p { color: #6e6e6e; }
+.entry-content img[width][height] { max-width: 100%; height: auto; }

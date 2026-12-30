@@ -10,11 +10,12 @@
   let mobileMenuReturnFocus = null;
   let mobileMenuScrollY = 0;
 
-  setupFontGate();
+
   setupSiteScrollbar();
   setupPageTransition();
   setupHeaderScroll();
   setupImageRecovery();
+  setupReading();
 
   document.querySelectorAll('[data-toggle-search]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -44,7 +45,17 @@
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
+    if (event.isComposing || document.querySelector('.image-lightbox[open]')) return;
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (searchOverlay && searchOverlay.classList.contains('open')) {
+        searchInput.select();
+        return;
+      }
+      const fromMenu = mobilePanel && mobilePanel.classList.contains('open');
+      if (fromMenu) setMobileMenuOpen(false, false);
+      openSearch(null, fromMenu ? mobileMenuReturnFocus : document.activeElement);
+    } else if (event.key === 'Escape') {
       if (searchOverlay && searchOverlay.classList.contains('open')) closeSearch();
       else setMobileMenuOpen(false);
     } else if (event.key === 'Tab') {
@@ -100,32 +111,6 @@
     });
   }
 
-  function setupFontGate() {
-    const root = document.documentElement;
-    if (!root.classList.contains('font-gated')) return;
-
-    let released = false;
-    const release = () => {
-      if (released) return;
-      released = true;
-      root.classList.remove('font-loading');
-      window.setTimeout(() => {
-        document.querySelectorAll('.site-font-loader').forEach((loader) => loader.remove());
-      }, 360);
-    };
-
-    const waitForLoad = new Promise((resolve) => {
-      if (document.readyState === 'complete') resolve();
-      else window.addEventListener('load', resolve, { once: true });
-    });
-    const waitForFonts = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-    const timeout = new Promise((resolve) => window.setTimeout(resolve, 4500));
-
-    Promise.race([Promise.all([waitForLoad, waitForFonts]), timeout]).then(release);
-    window.addEventListener('pageshow', (event) => {
-      if (event.persisted) release();
-    });
-  }
 
   function setupHeaderScroll() {
     const header = document.querySelector('.site-header');
@@ -326,12 +311,16 @@
   async function ensureSearchIndex() {
     if (searchIndex) return searchIndex;
     if (!searchIndexPromise) {
-      searchIndexPromise = fetch(document.body.dataset.searchIndex || '/index.json').then((response) => {
+      searchIndexPromise = fetch(searchOverlay.dataset.indexUrl).then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       }).then((data) => {
-        searchIndex = data;
-        return data;
+        searchIndex = data.filter((item) => /^\/(?![\/\\])/.test(item.url)).map((item) => ({
+          ...item,
+          metadata: [item.categories, item.tags].flat().filter(Boolean).join(' · '),
+          content: item.content || item.summary || ''
+        }));
+        return searchIndex;
       }).catch((error) => {
         searchIndexPromise = null;
         throw error;
@@ -384,27 +373,102 @@
   }
 
   function renderSearch() {
-    if (!searchInput || !searchResults) return;
-    const query = searchInput.value.trim().toLowerCase();
-    if (!query || !searchIndex) {
+    if (!searchInput || !searchResults || !searchIndex) return;
+    const terms = [...new Set(searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean))];
+    searchResults.scrollTop = 0;
+    if (!terms.length) {
       searchResults.innerHTML = '<p class="search-hint">输入关键词后显示搜索结果</p>';
       return;
     }
-    const matches = searchIndex.filter((item) => {
-      return `${item.title} ${item.summary}`.toLowerCase().includes(query);
-    }).slice(0, 24);
-    searchResults.innerHTML = matches.map((item) => {
-      const title = highlightMatch(item.title || '', query);
-      const summary = highlightMatch((item.summary || '').slice(0, 110), query);
-      return `<a class="search-result" href="${item.url}"><strong>${title}</strong><br><small>${item.date}</small><p>${summary}</p></a>`;
+    const matches = [];
+    for (const item of searchIndex) {
+      const title = item.title.toLowerCase();
+      const metadata = item.metadata.toLowerCase();
+      const body = item.content.toLowerCase();
+      let score = 0;
+      let first = body.length;
+      for (const term of terms) {
+        const offset = body.indexOf(term);
+        const weight = title.includes(term) ? 10 : metadata.includes(term) ? 5 : offset >= 0 ? 1 : 0;
+        if (!weight) {
+          score = 0;
+          break;
+        }
+        score += weight;
+        if (offset >= 0) first = Math.min(first, offset);
+      }
+      if (score) matches.push({ item, score, first: first === body.length ? 0 : first });
+    }
+    matches.sort((a, b) => b.score - a.score || b.item.date.localeCompare(a.item.date));
+    const pattern = new RegExp(terms.sort((a, b) => b.length - a.length).map(escapeRegExp).join('|'), 'gi');
+    const highlight = (text) => {
+      let html = '';
+      let start = 0;
+      for (const match of text.matchAll(pattern)) {
+        html += escapeHtml(text.slice(start, match.index));
+        html += `<mark class="search-highlight">${escapeHtml(match[0])}</mark>`;
+        start = match.index + match[0].length;
+      }
+      return html + escapeHtml(text.slice(start));
+    };
+    searchResults.innerHTML = matches.slice(0, 24).map(({ item, first }) => {
+      const start = Math.max(0, first - 40);
+      const end = start + Math.max(140, terms[0].length + 50);
+      const excerpt = (start ? '…' : '') + item.content.slice(start, end) + (end < item.content.length ? '…' : '');
+      return `<a class="search-result" href="${escapeHtml(item.url)}"><strong>${highlight(item.title)}</strong><br><small>${escapeHtml(item.date)} ${highlight(item.metadata)}</small><p>${highlight(excerpt)}</p></a>`;
     }).join('') || '<p class="no-comments">没有找到结果</p>';
   }
 
-  function highlightMatch(text, query) {
-    const safeText = escapeHtml(text);
-    const safeQuery = escapeRegExp(query.trim());
-    if (!safeQuery) return safeText;
-    return safeText.replace(new RegExp(`(${safeQuery})`, 'gi'), '<mark class="search-highlight">$1</mark>');
+  function setupReading() {
+    const content = document.querySelector('.entry-content');
+    const progress = document.querySelector('.reading-progress');
+    if (!content || !progress) return;
+    let pending = false;
+    const update = () => {
+      pending = false;
+      const { top, height } = content.getBoundingClientRect();
+      const distance = height - window.innerHeight;
+      const fraction = distance > 0 ? -top / distance : (top + height <= window.innerHeight ? 1 : 0);
+      progress.style.transform = `scaleX(${Math.max(0, Math.min(1, fraction))})`;
+    };
+    const schedule = () => {
+      if (!pending) window.requestAnimationFrame(update);
+      pending = true;
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('pageshow', schedule);
+    if (window.ResizeObserver) new ResizeObserver(schedule).observe(content);
+    schedule();
+
+    const dialog = document.querySelector('.image-lightbox');
+    if (!dialog || !dialog.showModal) return;
+    const preview = dialog.querySelector('img');
+    const caption = dialog.querySelector('p');
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== caption) dialog.close();
+    });
+    dialog.addEventListener('close', () => preview.removeAttribute('src'));
+    content.querySelectorAll('img').forEach((image) => {
+      if (image.closest('a, button, [role="button"], .emoji, .wp-smiley')) return;
+      image.tabIndex = 0;
+      image.classList.add('lightbox-trigger');
+      image.setAttribute('role', 'button');
+      image.setAttribute('aria-label', `放大图片：${image.alt || '查看原图'}`);
+      image.setAttribute('aria-haspopup', 'dialog');
+      const open = () => {
+        preview.src = image.dataset.original || image.currentSrc || image.src;
+        preview.alt = image.alt;
+        caption.textContent = image.alt;
+        dialog.showModal();
+      };
+      image.addEventListener('click', open);
+      image.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        open();
+      });
+    });
   }
 
   function escapeRegExp(text) {

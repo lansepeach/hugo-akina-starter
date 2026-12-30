@@ -2,6 +2,15 @@
 <div id="primary" class="content-area">
   <main id="main" class="site-main" role="main">
     <article id="post-{{ .Params.wp_id | default .File.BaseFileName }}" class="post-{{ .Params.wp_id | default .File.BaseFileName }} post type-post status-publish format-standard hentry{{ range .Params.categories }}{{ if eq . "日常" }} category-4{{ else if eq . "技术" }} category-18{{ else if eq . "树莓派" }} category-16{{ else if eq . "福利" }} category-5{{ else if eq . "随便写写" }} category-14{{ end }}{{ end }}">
+      {{ if eq .Type "posts" }}
+        <div class="reading-progress" aria-hidden="true"></div>
+        <p class="reading-meta">全文 {{ .WordCount }} 字 · 预计阅读 {{ math.Max 1 .ReadingTime }} 分钟</p>
+        <dialog class="image-lightbox" aria-label="图片预览">
+          <button type="button" aria-label="关闭预览" autofocus>×</button>
+          <img alt="">
+          <p></p>
+        </dialog>
+      {{ end }}
       <div class="entry-content">
         {{ .Content }}
       </div>

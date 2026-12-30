@@ -1,0 +1,9 @@
+{{ define "main" }}
+<main id="main" class="site-main not-found">
+  <h1>404 · 页面未找到</h1>
+  <p>这个页面可能已经移动，或链接有误。</p>
+  <a href="{{ .Site.Home.RelPermalink }}">返回首页</a> ·
+  <a href="{{ "archives/" | relURL }}">浏览归档</a> ·
+  <button type="button" data-toggle-search>站内搜索</button>
+</main>
+{{ end }}

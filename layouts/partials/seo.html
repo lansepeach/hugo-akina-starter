@@ -1,0 +1,25 @@
+{{- $post := and .IsPage (eq .Type "posts") -}}
+{{- $title := .Title | default .Site.Title -}}
+{{- $desc := .Site.Params.description -}}
+{{- $url := .Permalink -}}
+{{- if .IsPage -}}
+  {{- $text := .Description | default .Plain | plainify | htmlUnescape | replaceRE `\s+` " " | replaceRE `^ +| +$` "" -}}
+  {{- $desc = $text | default $title | truncate 140 "…" -}}
+  {{- with .Params.canonicalURL }}{{ $url = . | absURL }}{{ end -}}
+{{- else if not .IsHome -}}
+  {{- $desc = printf "%s · %s" $title .Site.Title -}}
+{{- end -}}
+<meta name="description" content="{{ $desc }}">
+{{ if eq .Kind "404" }}<meta name="robots" content="noindex">{{ else }}
+{{ if .IsPage }}<link rel="canonical" href="{{ $url }}">{{ end }}
+{{ $image := .Params.featured_image | default .Site.Params.heroImage | replaceRE "^/([^/])" "$1" | absURL }}
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ $url }}">
+<meta property="og:image" content="{{ $image }}">
+<meta property="og:type" content="{{ if $post }}article{{ else }}website{{ end }}">
+{{ if $post }}
+{{ $author := dict "@type" "Person" "name" .Site.Params.author }}
+{{ $schema := dict "@context" "https://schema.org" "@type" "BlogPosting" "headline" $title "description" $desc "url" $url "image" $image "author" $author "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00") "inLanguage" "zh-Hans" }}
+<script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
+{{ end }}{{ end }}

@@ -8,6 +8,12 @@
 
 感谢 Akina 原作者 Fuzzz，以及 AkinaPro 魔改版本作者 [淮城一只猫](https://iiong.com/) 对 Akina 风格主题的设计和改进。本项目不再以 AkinaPro 作为当前 Hugo 版本的主题署名，页脚统一指向 Hugo Akina Starter 项目。
 
+## 阅读与搜索
+
+- 按 `Ctrl + K` 或 `⌘ + K` 搜索全文，空格分隔多个关键词，`Esc` 关闭。文章设置 `search = false` 可从搜索结果中移除，但不能代替访问控制。请勿将隐私内容提交到公开仓库。
+- 文章显示阅读进度、字数和预计时间。点击未加链接的正文图片可查看原图。`static/` 下的本地 JPEG、PNG 使用 Markdown 图片语法（如 `![示例](/images/example.jpg)`）可自动生成响应式 WebP，保留原图，无需 Python。外链、SVG 和原始 HTML 不转换。
+- 自动生成摘要、Open Graph、文章 JSON-LD 和规范链接。转载文章可在文章头部用 `canonicalURL` 指定原文绝对地址。提供带搜索入口的中文 404 页。
+
 ## 特性
 
 - Hugo 静态博客，无数据库依赖。
@@ -148,7 +154,7 @@ title = "Akina Hugo Starter"
 
 - `system`：使用系统中文字体栈，不加载 WebFont，最快，适合公开 starter 默认配置。
 - `misans-cdn`：使用小米官方 CDN 的 `MiSans_VF` 可变字体。官方方案会按 `unicode-range` 切片，比一次加载 3 个完整本地字体快得多，但浏览器会自动请求小米 CDN。启用后页面会先显示加载动画，等待页面和 MiSans 字体就绪后再显示正文，避免系统字体切换到 MiSans 时出现闪字或重影。
-- `misans-local`：使用本地 `static/theme/akinapro/fonts/` 下的 3 个完整 MiSans 字体文件。完全本地化，但字体文件较大。启用后同样会先显示加载动画，等待本地 MiSans 字体就绪后再显示正文。
+- `misans-local`：使用本地 `static/theme/akinapro/fonts/` 下的 3 个完整 MiSans 字体文件。完全本地化，但字体文件较大。
 
 示例，启用官方 MiSans CDN 切片字体：
 
@@ -166,7 +172,7 @@ title = "Akina Hugo Starter"
   preload = false
 ```
 
-MiSans 模式使用 `font-display: block`，并且字体族只指定 MiSans，不再先显示系统字体作为过渡。加载动画最长等待约 `4.5` 秒；如果字体网络异常，会自动放行页面，避免一直停在加载界面。
+MiSans 使用 `font-display: swap`。字体尚未就绪时先显示系统字体，正文无需等待。
 
 `preload = true` 只对 `misans-local` 生效。完整 CJK 字体很大，通常不建议开启，除非你明确接受首屏下载更多字体资源。
 

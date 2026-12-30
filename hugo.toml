@@ -121,3 +121,10 @@ enableEmoji = true
     name = "Message"
     url = "/message/"
     weight = 5
+# 同一份本地图片同时供 Hugo 图片处理管线和原图链接使用。
+[[module.mounts]]
+source = "assets"
+target = "assets"
+[[module.mounts]]
+source = "static"
+target = "assets/akina-static"

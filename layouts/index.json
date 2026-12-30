@@ -1,7 +1,16 @@
-[
-{{- $pages := where .Site.RegularPages "Type" "in" (slice "posts" "page") -}}
-{{- range $i, $p := $pages -}}
-{{- if $i }},{{ end }}
-{"title":{{ $p.Title | jsonify }},"url":{{ $p.RelPermalink | jsonify }},"date":{{ $p.Date.Format "2006-01-02" | jsonify }},"summary":{{ ($p.Summary | plainify | htmlUnescape) | jsonify }}}
+{{- $items := slice -}}
+{{- range where .Site.RegularPages "Type" "in" (slice "posts" "page") -}}
+  {{- /* Preview builds may include drafts, scheduled and expired pages. */ -}}
+  {{- if or .Draft (.PublishDate.After now) (and (not .ExpiryDate.IsZero) (not (.ExpiryDate.After now))) -}}{{ continue }}{{- end -}}
+  {{- $p := .Params -}}
+  {{- if or $p.private $p.protected $p.password $p.hidden $p.noindex $p.unlisted (eq $p.search false) -}}{{ continue }}{{- end -}}
+  {{- if or $p.wp_password $p.post_password $p.wp_protected (ne ($p.visibility | default "public") "public") -}}{{ continue }}{{- end -}}
+  {{- $public := slice "publish" "published" "public" -}}
+  {{- if or (not (in $public ($p.status | default "publish"))) (not (in $public ($p.wp_status | default "publish"))) -}}{{ continue }}{{- end -}}
+  {{- $items = $items | append (dict
+    "title" .Title "url" .RelPermalink "date" (.Date.Format "2006-01-02")
+    "summary" (.Summary | plainify | htmlUnescape)
+    "content" (.Plain | replaceRE `\s+` " " | replaceRE `^ +| +$` "")
+    "tags" ($p.tags | default slice) "categories" ($p.categories | default slice)) -}}
 {{- end -}}
-]
+{{- $items | jsonify -}}

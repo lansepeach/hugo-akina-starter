@@ -1,8 +1,5 @@
 <!doctype html>
-{{ $fontProvider := "system" }}
-{{ with .Site.Params.font }}{{ with .provider }}{{ $fontProvider = . }}{{ end }}{{ end }}
-{{ $gateFont := ne $fontProvider "system" }}
-<html lang="{{ .Site.LanguageCode | default "zh-Hans" }}"{{ if $gateFont }} class="font-gated font-loading"{{ end }}>
+<html lang="{{ .Site.LanguageCode | default "zh-Hans" }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,15 +9,10 @@
     html { overflow-y: scroll !important; scrollbar-gutter: stable !important; }
     html::-webkit-scrollbar, body::-webkit-scrollbar, ::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
     html::-webkit-scrollbar-track, body::-webkit-scrollbar-track, ::-webkit-scrollbar-track { background: transparent !important; }
-    html.font-loading, html.font-loading body { overflow: hidden !important; }
-    html.font-loading #index, html.font-loading .search-overlay { opacity: 0; }
-    .site-font-loader { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(248,252,255,.98), rgba(239,247,255,.96)); transition: opacity .28s ease, visibility .28s ease; }
-    .site-font-loader::before { content: ""; width: 42px; height: 42px; border: 3px solid rgba(76,137,191,.18); border-top-color: rgba(76,137,191,.78); border-radius: 50%; animation: page-transition-spin .72s linear infinite; }
-    html:not(.font-loading) .site-font-loader { opacity: 0; visibility: hidden; pointer-events: none; }
     @keyframes page-transition-spin { to { transform: rotate(360deg); } }
   </style>
   <title>{{ if .IsHome }}{{ .Site.Title }} | {{ .Site.Params.description }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
-  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+  {{ partial "seo.html" . }}
   <meta name="keywords" content="{{ .Site.Params.keywords }}">
   <link rel="icon" href="{{ .Site.Params.favicon | replaceRE "^/" "" | relURL }}">
   {{ partial "font.html" . }}
@@ -33,9 +25,10 @@
   <link rel="stylesheet" href="{{ $wpFinal.RelPermalink }}">
   {{ $style := resources.Get "css/main.css" | minify }}
   <link rel="stylesheet" href="{{ $style.RelPermalink }}">
+  {{ $reading := resources.Get "css/reading.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $reading.RelPermalink }}">
 </head>
 <body data-rsssl="1" data-search-index="{{ "index.json" | relURL }}" class="{{ if .IsHome }}home blog hfeed{{ else if and (eq .Kind "page") (eq .Type "posts") }}wp-singular post-template-default single single-post postid-{{ .Params.wp_id | default .File.BaseFileName }} single-format-standard wp-theme-AkinaPro-master{{ else if eq .Layout "archives" }}wp-singular page-template page-template-page-archive page-template-page-archive-php page page-id-{{ .Params.wp_id | default .File.BaseFileName }} wp-theme-AkinaPro-master{{ else if eq .Layout "youlian" }}wp-singular page-template page-template-page-links page-template-page-links-php page page-id-{{ .Params.wp_id | default .File.BaseFileName }} wp-theme-AkinaPro-master{{ else }}page hfeed{{ end }}">
-  {{ if $gateFont }}<div class="site-font-loader" aria-hidden="true"></div>{{ end }}
   <section id="index">
     {{ partial "mobile-nav.html" . }}
     <div id="page" class="site wrapper">
@@ -47,32 +40,7 @@
     </div>
   </section>
   {{ partial "search.html" . }}
-  {{ if $gateFont }}
-  <script>
-    (function(){
-      var root = document.documentElement;
-      if (!root.classList.contains('font-gated')) return;
-      var done = false;
-      function release(){
-        if (done) return;
-        done = true;
-        root.classList.remove('font-loading');
-        setTimeout(function(){
-          document.querySelectorAll('.site-font-loader').forEach(function(loader){ loader.remove(); });
-        }, 360);
-      }
-      var waitLoad = new Promise(function(resolve){
-        if (document.readyState === 'complete') resolve();
-        else window.addEventListener('load', resolve, { once: true });
-      });
-      var waitFonts = document.fonts && document.fonts.ready ? document.fonts.ready.catch(function(){}) : Promise.resolve();
-      var timeout = new Promise(function(resolve){ setTimeout(resolve, 4500); });
-      Promise.race([Promise.all([waitLoad, waitFonts]), timeout]).then(release);
-      window.addEventListener('pageshow', function(event){ if (event.persisted) release(); });
-    })();
-  </script>
-  {{ end }}
-  {{ $main := resources.Get "js/main.js" | minify }}
+  {{ $main := resources.Get "js/main.js" | minify | fingerprint }}
   <script src="{{ $main.RelPermalink }}" defer></script>
   {{ block "scripts" . }}{{ end }}
 </body>

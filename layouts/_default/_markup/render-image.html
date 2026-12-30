@@ -2,4 +2,23 @@
 {{- if not (or (hasPrefix .Destination "http://") (hasPrefix .Destination "https://") (hasPrefix .Destination "//") (hasPrefix .Destination .Page.Site.Home.RelPermalink)) -}}
   {{- $imageURL = .Destination | replaceRE "^/" "" | relURL -}}
 {{- end -}}
-<img src="{{ $imageURL | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy">
+{{- $src := .Destination | strings.TrimPrefix .Page.Site.Home.RelPermalink | strings.TrimPrefix "/" -}}
+{{- $pic := false -}}
+{{- if and (not (strings.Contains $src "..")) (not (findRE `^(https?:|//)` .Destination)) (findRE `(?i)\.(png|jpe?g)$` $src) -}}
+  {{- $pic = resources.Get (printf "akina-static/%s" $src) -}}
+{{- end -}}
+{{- if $pic -}}
+  {{- $variants := slice -}}
+  {{- range slice 480 960 1440 -}}
+    {{- if gt $pic.Width . -}}
+      {{- $small := $pic.Resize (printf "%dx webp q82" .) -}}
+      {{- $variants = $variants | append (printf "%s %dw" $small.RelPermalink .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if le $pic.Width 1440 -}}
+    {{- $full := $pic.Process "webp q82" -}}
+    {{- $variants = $variants | append (printf "%s %dw" $full.RelPermalink $full.Width) -}}
+  {{- end -}}
+  <img src="{{ $imageURL }}" data-original="{{ $imageURL }}" width="{{ $pic.Width }}" height="{{ $pic.Height }}" srcset="{{ delimit $variants ", " | safeHTMLAttr }}" sizes="(max-width: 900px) 100vw, 900px" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} decoding="async" loading="lazy">
+{{- else -}}
+<img src="{{ $imageURL | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy">{{- end -}}
