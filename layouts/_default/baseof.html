@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{ partial "hero-preload.html" . }}
   <meta name="theme-color" content="{{ .Site.Params.color | default "#4c89bf" }}">
   <style>
     html, body { overflow-x: hidden !important; scrollbar-width: none !important; }
     html { overflow-y: scroll !important; scrollbar-gutter: stable !important; }
     html::-webkit-scrollbar, body::-webkit-scrollbar, ::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
     html::-webkit-scrollbar-track, body::-webkit-scrollbar-track, ::-webkit-scrollbar-track { background: transparent !important; }
-    @keyframes page-transition-spin { to { transform: rotate(360deg); } }
   </style>
   <title>{{ if .IsHome }}{{ .Site.Title }} | {{ .Site.Params.description }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
   {{ partial "seo.html" . }}
@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="{{ "theme/akinapro/highlight/highlight.min.css" | relURL }}">
   <link rel="stylesheet" href="{{ "theme/akinapro/highlight/github.min.css" | relURL }}">
   <script src="{{ "theme/akinapro/highlight/highlight.min.js" | relURL }}"></script>
-  {{ $wpFinal := resources.Get "css/wp-final.css" | minify }}
+  {{ $wpFinal := resources.Get "css/wp-final.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $wpFinal.RelPermalink }}">
   {{ $style := resources.Get "css/main.css" | minify }}
   <link rel="stylesheet" href="{{ $style.RelPermalink }}">

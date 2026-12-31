@@ -1,0 +1,12 @@
+{{- $show := and .IsPage (eq .Type "posts") -}}
+{{- if .IsHome -}}
+  {{- $show = eq (.Paginate (where .Site.RegularPages "Type" "posts")).PageNumber 1 -}}
+{{- end -}}
+{{- if $show -}}
+  {{- $image := .Params.featured_image | default .Site.Params.heroImage -}}
+  {{- if not (or (hasPrefix $image "https://") (hasPrefix $image "http://") (hasPrefix $image "//") (hasPrefix $image .Site.Home.RelPermalink)) -}}
+    {{- $image = $image | strings.TrimPrefix "/" | relURL -}}
+  {{- end -}}
+  <link rel="preload" as="image" href="{{ $image }}" fetchpriority="high">
+  <style>body #centerbg,body #centerbg_single {background-image:url('{{ $image }}');}</style>
+{{- end -}}

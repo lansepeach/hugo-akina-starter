@@ -141,3 +141,9 @@ body.single-post .entry-content :is(p,li) {color:#3d434b;}
 @media(min-width:1281px){
  #centerbg_single .entry-title {font-size:30px!important;line-height:30px!important;margin-bottom:38px;}
 }
+/* 页面首次绘制即使用最终位置，避免封面与正文相向移动。 */
+.headertop, #content, .site-branding, #colophon, .comments { animation: none !important; }
+#centerbg_single { background-color: #dce8f3; background-repeat: no-repeat; }
+@supports (height: 100svh) {
+  body.home #centerbg, body.home .headertop { height: 100svh !important; }
+}

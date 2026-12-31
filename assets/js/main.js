@@ -12,7 +12,6 @@
 
 
   setupSiteScrollbar();
-  setupPageTransition();
   setupHeaderScroll();
   setupImageRecovery();
   setupReading();
@@ -263,49 +262,6 @@
     requestUpdate();
     window.setTimeout(requestUpdate, 300);
     window.setTimeout(requestUpdate, 1000);
-  }
-
-  function setupPageTransition() {
-    const mask = document.createElement('div');
-    mask.className = 'page-transition-mask';
-    mask.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(mask);
-
-    window.addEventListener('pageshow', hidePageTransition);
-    window.addEventListener('pagehide', showPageTransition);
-
-    document.addEventListener('click', (event) => {
-      const link = event.target.closest && event.target.closest('a[href]');
-      if (!shouldTransitionLink(event, link)) return;
-      event.preventDefault();
-      showPageTransition();
-      window.setTimeout(() => {
-        window.location.href = link.href;
-      }, 160);
-    });
-  }
-
-  function showPageTransition() {
-    document.documentElement.classList.add('page-transitioning');
-    document.body.classList.add('page-transitioning');
-  }
-
-  function hidePageTransition() {
-    document.documentElement.classList.remove('page-transitioning');
-    document.body.classList.remove('page-transitioning');
-  }
-
-  function shouldTransitionLink(event, link) {
-    if (!link || event.defaultPrevented) return false;
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
-    if (link.target && link.target !== '_self') return false;
-    if (link.hasAttribute('download')) return false;
-    const href = link.getAttribute('href') || '';
-    if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return false;
-    const url = new URL(link.href, window.location.href);
-    if (url.origin !== window.location.origin) return false;
-    if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return false;
-    return true;
   }
 
   async function ensureSearchIndex() {
