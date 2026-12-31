@@ -1,44 +1,22 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>站点地图 - {{ .Site.Title }}</title>
-    <meta name="keywords" content="站点地图,{{ .Site.Title }}">
-    <meta name="copyright" content="{{ .Site.Title }}">
-    <link rel="canonical" href="{{ .Permalink }}">
-    <style type="text/css">
-        body {font-family: "Trebuchet MS", Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'STHeiti Light', 'Microsoft YaHei', SimHei, 'WenQuanYi Micro Hei', sans-serif;font-size: 12px;margin: 0;color: #000000;background: #ffffff;}
-        img {border:0;}
-        li {margin-top: 8px;}
-        .page {padding: 4px; border-top: 1px #EEEEEE solid}
-        .author {background-color:#EEEEFF; padding: 6px; border-top: 1px #ddddee solid}
-        .sitemap-box {padding: 8px; border: 1px solid #EEEEEE; clear: both; width: 95%; margin: 10px auto 0; box-sizing: border-box;}
-        .sitemap-footer {text-align: center; font-size: 11px;}
-    </style>
-</head>
-<body>
-<h1 style="text-align: center; margin-top: 20px">{{ .Site.Title }}'s SiteMap</h1>
-<nav class="sitemap-box" aria-label="面包屑"><a href="{{ .Site.Home.RelPermalink }}"><strong>{{ .Site.Title }}</strong></a> &raquo; <a href="{{ .RelPermalink }}">站点地图</a></nav>
-<section class="sitemap-box">
-    <h3>最新文章</h3>
-    <ul>
-        {{ range where .Site.RegularPages "Section" "posts" }}
-            <li><a href="{{ .RelPermalink }}" title="{{ .Title }}">{{ .Title }}</a></li>
-        {{ end }}
-    </ul>
-</section>
-<section class="sitemap-box">
-    <h3>分类目录</h3>
-    <ul>
-        {{ range .Site.Taxonomies.categories }}
-            <li class="cat-item"><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a></li>
-        {{ end }}
-    </ul>
-</section>
-<section class="sitemap-box">
-    <h3>单页面</h3>
-    <ul>{{ range .Site.Menus.main }}<li><a href="{{ .URL | relURL }}">{{ .Name }}</a></li>{{ if .HasChildren }}{{ range .Children }}<li><a href="{{ .URL | relURL }}">{{ .Name }}</a></li>{{ end }}{{ end }}{{ end }}</ul>
-</section>
-<footer class="sitemap-box sitemap-footer">查看博客首页: <strong><a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a></strong><br><br>Latest Update: {{ .Site.Lastmod.Format "2006-01-02 15:04:05" }}<br><br>&copy; {{ now.Format "2006" }} {{ .Site.Title }} 版权所有.</footer>
-</body>
-</html>
+{{ define "main" }}
+{{ $posts := (where .Site.RegularPages "Section" "posts").ByDate.Reverse }}
+<main class="site-map" aria-labelledby="map-title">
+  <h1 id="map-title">网站地图</h1>
+  <nav aria-label="站内页面">
+    <a href="{{ .Site.Home.RelPermalink }}">首页</a>
+    {{ range where .Site.RegularPages "Type" "page" }}
+      {{ if ne .RelPermalink $.RelPermalink }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+    {{ end }}
+  </nav>
+  {{ with .Site.Taxonomies.categories }}
+    <h2>文章分类</h2>
+    <nav aria-label="文章分类">
+      {{ range .ByCount }}<a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <small>{{ .Count }}</small></a>{{ end }}
+    </nav>
+  {{ end }}
+  <h2>全部文章 <small>共 {{ len $posts }} 篇</small></h2>
+  <ul>{{ range $posts }}
+    <li><a href="{{ .RelPermalink }}"><span>{{ .Title }}</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></a></li>
+  {{ end }}</ul>
+</main>
+{{ end }}

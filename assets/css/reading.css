@@ -59,3 +59,21 @@ html:has(.image-lightbox[open]) { overflow: hidden !important; }
 .not-found button { border: 0; background: none; font: inherit; padding: 0; cursor: pointer; }
 body.home #main .post-list .post-entry > p { color: #6e6e6e; }
 .entry-content img[width][height] { max-width: 100%; height: auto; }
+/* 网站地图 */
+#content .site-map { max-width: 850px; margin: 0 auto; padding: 36px 18px 64px; color: #303943; text-align: left; }
+.site-map h1 { font-size: 26px; margin: 0 0 18px; }
+.site-map h2 { font-size: 19px; margin: 32px 0 14px; }
+.site-map small, .site-map time { font-size: 13px; color: #687583; font-weight: 400; margin-left: 6px; }
+.site-map nav { display: flex; flex-wrap: wrap; gap: 8px; }
+#content .site-map a { color: #343e49; text-decoration: none; border: 0; line-height: 1.7; }
+.site-map nav a { padding: 5px 12px; background: #f3f6f8; border-radius: 6px; font-size: 14px; }
+.site-map ul, .site-map li { list-style: none; padding: 0; margin: 0; }
+.site-map li { border-bottom: 1px solid #edf0f3; }
+.site-map li a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 13px 0; font-size: 16px; overflow-wrap: anywhere; }
+.site-map time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#content .site-map a:hover, #content .site-map a:focus-visible { color: #276594; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 600px) {
+  #content .site-map { padding: 24px 12px 40px; }
+  .site-map li a { flex-direction: column; gap: 3px; }
+  .site-map time { margin-left: 0; }
+}
