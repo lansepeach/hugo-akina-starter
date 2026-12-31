@@ -56,12 +56,12 @@
     <div class="focusinfo">
       <div class="header-info_single">
         <h1 class="entry-title">{{ .Title }}</h1>
-        <span class="entry-title-info">
-          {{ .Date.Format "2006-01-02" }} -
-          {{ .Params.views | default 0 }} Views -
-          0 Goods -
-          <a href="{{ .RelPermalink }}#comments">{{ .Params.comment_count | default 0 }} 条评论</a>
-        </span>
+        <div class="post-meta-grid" role="group" aria-label="文章信息">
+          <div><time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "2006-01-02" }}</time><span>发布 <small lang="en">Published</small></span></div>
+          <div><strong>{{ .Params.views | default 0 }}</strong><span>浏览 <small lang="en">Views</small></span></div>
+          <div><strong>{{ .Params.likes | default 0 }}</strong><span>点赞 <small lang="en">Likes</small></span></div>
+          <a href="#comments"><strong>{{ .Params.comment_count | default 0 }}</strong><span>评论 <small lang="en">Comments</small></span></a>
+        </div>
       </div>
     </div>
   </div>
