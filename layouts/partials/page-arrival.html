@@ -9,6 +9,9 @@
     html:not(.font-pending) #index { animation:page-arrive .24s ease-out both; }
   }
   @media (prefers-reduced-motion:reduce) { html.font-pending::after { animation:none; } }
+  @media (prefers-reduced-motion:no-preference) {
+    html.font-crossfade::view-transition-old(root),html.font-crossfade::view-transition-new(root) { animation-duration: .18s; }
+  }
 </style>
 {{ if eq .Site.Params.font.provider "misans-vf-local" }}
 <script>
@@ -22,11 +25,25 @@
     if (fallback) root.classList.add('font-fallback');
     root.classList.remove('font-pending');
   }
-  // Never switch fonts after the reader has seen the text.
   const deadline = setTimeout(() => reveal(true), 1200);
   window.finishTypography = () => {
-    document.body.getBoundingClientRect();
-    document.fonts.ready.then(() => reveal(false), () => reveal(true));
+    // Keep all required subsets downloading even after the first-paint deadline.
+    const text = Array.from(new Set(document.body.innerText)).join('');
+    const apply = () => root.classList.remove('font-fallback');
+    document.fonts.load('400 16px "MiSans VF"', text).then(faces => {
+      if (!faces.length) return reveal(true);
+      if (!root.classList.contains('font-fallback')) return reveal(false);
+      if (!document.startViewTransition || document.hidden ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          root.classList.contains('page-transitioning')) return apply();
+      root.classList.add('font-crossfade');
+      const transition = document.startViewTransition(apply);
+      transition.ready.catch(() => {});
+      transition.finished.finally(() => root.classList.remove('font-crossfade'));
+    }).catch(() => {
+      // A failed subset must not block all other characters.
+      document.fonts.ready.then(() => { reveal(false); apply(); });
+    });
   };
 })();
 </script>
