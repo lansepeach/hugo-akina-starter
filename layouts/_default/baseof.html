@@ -23,10 +23,11 @@
   <script src="{{ "theme/akinapro/highlight/highlight.min.js" | relURL }}"></script>
   {{ $wpFinal := resources.Get "css/wp-final.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $wpFinal.RelPermalink }}">
-  {{ $style := resources.Get "css/main.css" | minify }}
+  {{ $style := resources.Get "css/main.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $style.RelPermalink }}">
   {{ $reading := resources.Get "css/reading.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $reading.RelPermalink }}">
+  {{ partial "page-arrival.html" . }}
 </head>
 <body data-rsssl="1" data-search-index="{{ "index.json" | relURL }}" class="{{ if .IsHome }}home blog hfeed{{ else if and (eq .Kind "page") (eq .Type "posts") }}wp-singular post-template-default single single-post postid-{{ .Params.wp_id | default .File.BaseFileName }} single-format-standard wp-theme-AkinaPro-master{{ else if eq .Layout "archives" }}wp-singular page-template page-template-page-archive page-template-page-archive-php page page-id-{{ .Params.wp_id | default .File.BaseFileName }} wp-theme-AkinaPro-master{{ else if eq .Layout "youlian" }}wp-singular page-template page-template-page-links page-template-page-links-php page page-id-{{ .Params.wp_id | default .File.BaseFileName }} wp-theme-AkinaPro-master{{ else }}page hfeed{{ end }}">
   <section id="index">
@@ -40,6 +41,7 @@
     </div>
   </section>
   {{ partial "search.html" . }}
+  <script>if (window.finishTypography) window.finishTypography();</script>
   {{ $main := resources.Get "js/main.js" | minify | fingerprint }}
   <script src="{{ $main.RelPermalink }}" defer></script>
   {{ block "scripts" . }}{{ end }}

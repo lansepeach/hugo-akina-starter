@@ -1,0 +1,33 @@
+<style>
+  html.font-fallback { --site-font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif !important; }
+  html.font-pending #index { opacity: 0; pointer-events: none; }
+  html.font-pending::before { content: ""; position: fixed; inset: 0; background: #f7fafc; }
+  html.font-pending::after { content:""; position:fixed; inset:0; margin:auto; width:34px; height:34px; border-radius:50%; border:3px solid #dce8f3; border-top-color:#4c89bf; animation: enter-spin .75s linear infinite; }
+  @keyframes enter-spin { to { transform:rotate(360deg); } }
+  @keyframes page-arrive { from { opacity:0; } to { opacity:1; } }
+  @media (prefers-reduced-motion:no-preference) {
+    html:not(.font-pending) #index { animation:page-arrive .24s ease-out both; }
+  }
+  @media (prefers-reduced-motion:reduce) { html.font-pending::after { animation:none; } }
+</style>
+{{ if eq .Site.Params.font.provider "misans-vf-local" }}
+<script>
+(function () {
+  if (!document.fonts) return;
+  const root = document.documentElement;
+  root.classList.add('font-pending');
+  function reveal(fallback) {
+    if (!root.classList.contains('font-pending')) return;
+    clearTimeout(deadline);
+    if (fallback) root.classList.add('font-fallback');
+    root.classList.remove('font-pending');
+  }
+  // Never switch fonts after the reader has seen the text.
+  const deadline = setTimeout(() => reveal(true), 1200);
+  window.finishTypography = () => {
+    document.body.getBoundingClientRect();
+    document.fonts.ready.then(() => reveal(false), () => reveal(true));
+  };
+})();
+</script>
+{{ end }}

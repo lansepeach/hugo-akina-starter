@@ -6,6 +6,9 @@
 {{ end }}
 
 {{ if eq $provider "misans-vf-local" }}
+{{ range slice "lt.a6a7c6e600ff19f0.0.woff2" "cs.2f934f6a30be65c8.0.woff2" }}
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{ printf "font-vf/%s" . | relURL }}">
+{{ end }}
 <meta name="font" content="本网站使用小米 MiSans VF 字体">
 <link rel="stylesheet" href="{{ "font-vf/style.css" | relURL }}">
 <style>:root{--site-font-family:"MiSans VF",system-ui,sans-serif;}</style>

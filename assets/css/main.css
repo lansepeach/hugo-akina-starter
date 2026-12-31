@@ -833,9 +833,9 @@ body::-webkit-scrollbar-thumb:hover,
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  background: rgba(248, 252, 255, .92);
-  backdrop-filter: blur(10px);
-  transition: opacity .18s ease, visibility .18s ease;
+  background: rgba(248, 252, 255, .62);
+  backdrop-filter: blur(4px);
+  transition: opacity .16s ease, visibility .16s ease;
 }
 
 .page-transition-mask::before {
@@ -846,18 +846,6 @@ body::-webkit-scrollbar-thumb:hover,
   border-top-color: rgba(76, 137, 191, .78);
   border-radius: 50%;
   animation: page-transition-spin .72s linear infinite;
-}
-
-html.page-transitioning,
-body.page-transitioning {
-  overflow: hidden !important;
-  scrollbar-width: none;
-}
-
-html.page-transitioning::-webkit-scrollbar,
-body.page-transitioning::-webkit-scrollbar {
-  width: 0;
-  height: 0;
 }
 
 html.page-transitioning .page-transition-mask {

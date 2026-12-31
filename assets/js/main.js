@@ -11,6 +11,7 @@
   let mobileMenuScrollY = 0;
 
 
+  setupPageTransition();
   setupSiteScrollbar();
   setupHeaderScroll();
   setupImageRecovery();
@@ -110,6 +111,34 @@
     });
   }
 
+
+  function setupPageTransition() {
+    const root = document.documentElement;
+    const mask = document.createElement('div');
+    mask.className = 'page-transition-mask';
+    mask.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(mask);
+    let timer;
+    const clear = () => {
+      clearTimeout(timer);
+      root.classList.remove('page-transitioning');
+    };
+    window.addEventListener('pageshow', clear);
+    window.addEventListener('pagehide', clear);
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
+    window.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      const dest = new URL(a.href, location.href);
+      if (dest.origin !== location.origin || (dest.pathname === location.pathname && dest.search === location.search)) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // Leave navigation to the browser; no artificial wait or scroll lock.
+      clear();
+      root.classList.add('page-transitioning');
+      timer = setTimeout(clear, 4000);
+    });
+  }
 
   function setupHeaderScroll() {
     const header = document.querySelector('.site-header');
