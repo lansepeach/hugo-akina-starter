@@ -5,7 +5,11 @@
   {{ with .preload }}{{ $preload = . }}{{ end }}
 {{ end }}
 
-{{ if eq $provider "misans-cdn" }}
+{{ if eq $provider "misans-vf-local" }}
+<meta name="font" content="本网站使用小米 MiSans VF 字体">
+<link rel="stylesheet" href="{{ "font-vf/style.css" | relURL }}">
+<style>:root{--site-font-family:"MiSans VF",system-ui,sans-serif;}</style>
+{{ else if eq $provider "misans-cdn" }}
 <link rel="preconnect" href="https://cdn-font.hyperos.mi.com" crossorigin>
 <link rel="preconnect" href="https://cdn-file.hyperos.mi.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn-font.hyperos.mi.com/font/css?family=MiSans_VF:VF:Chinese_Simplify,Latin&amp;display=swap">

@@ -26,7 +26,7 @@
 - 旧评论可以用 `data/comments.json` 静态展示。
 - Waline 评论系统预留，配置服务地址后才加载。
 - 主题 CSS、iconfont、highlight、Waline 客户端均本地化。
-- 字体来源可配置。默认使用系统中文字体栈；也可以切换到小米官方 MiSans CDN 切片字体或本地 MiSans 完整字体。
+- 字体来源可配置。默认使用本地分片 MiSans VF；也可以切换到小米官方 MiSans CDN 切片字体或本地 MiSans 完整字体。
 
 ## 目录结构
 
@@ -146,14 +146,15 @@ title = "Akina Hugo Starter"
 
 ```toml
 [params.font]
-  provider = "system"
+  provider = "misans-vf-local"
   preload = false
 ```
 
 可选值：
 
-- `system`：使用系统中文字体栈，不加载 WebFont，最快，适合公开 starter 默认配置。
-- `misans-cdn`：使用小米官方 CDN 的 `MiSans_VF` 可变字体。官方方案会按 `unicode-range` 切片，比一次加载 3 个完整本地字体快得多，但浏览器会自动请求小米 CDN。启用后页面会先显示加载动画，等待页面和 MiSans 字体就绪后再显示正文，避免系统字体切换到 MiSans 时出现闪字或重影。
+- `misans-vf-local`：本站使用小米 MiSans VF 字体，默认从 `static/font-vf/` 按字符范围加载官方原始 WOFF2 分片。字体遵循[小米许可协议](https://hyperos.mi.com/font/zh/download)，不可单独再分发。
+- `system`：使用系统中文字体栈，不加载 WebFont，最快。
+- `misans-cdn`：使用小米官方 CDN 的 `MiSans_VF` 可变字体。官方方案会按 `unicode-range` 切片，比一次加载 3 个完整本地字体快得多，但浏览器会自动请求小米 CDN。
 - `misans-local`：使用本地 `static/theme/akinapro/fonts/` 下的 3 个完整 MiSans 字体文件。完全本地化，但字体文件较大。
 
 示例，启用官方 MiSans CDN 切片字体：

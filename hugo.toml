@@ -48,7 +48,7 @@ enableEmoji = true
   friendLinksApplyText = "Leave your site name, URL, avatar and description in the message board."
 
   [params.font]
-    provider = "system"
+    provider = "misans-vf-local"
     preload = false
 
   [params.myLink]

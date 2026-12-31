@@ -130,3 +130,14 @@ body.single-post #centerbg_single {
   .post-meta-grid span { font-size: 12px; }
   .post-meta-grid small { display: block; font-size: 10px; margin: 0; }
 }
+/* MiSans VF 轻量版 */
+body .site-header nav a, body .site-footer, body .site-footer a,
+body.home .post-list .post-entry > p, body.single-post .entry-content,
+body.single-post .entry-content p, body.single-post .entry-content li,
+#centerbg_single .post-meta-grid :is(strong,time,span,small) {font-weight:400!important;}
+body .post-list .entry-title a, body.single-post .entry-content :is(h1,h2,h3) {font-weight:500!important;}
+body.single-post .entry-content :is(p,li) {color:#3d434b;}
+#centerbg_single .entry-title {font-weight:400!important;color:#000!important;letter-spacing:1px;}
+@media(min-width:1281px){
+ #centerbg_single .entry-title {font-size:30px!important;line-height:30px!important;margin-bottom:38px;}
+}
