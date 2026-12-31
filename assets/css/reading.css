@@ -77,3 +77,8 @@ body.home #main .post-list .post-entry > p { color: #6e6e6e; }
   .site-map li a { flex-direction: column; gap: 3px; }
   .site-map time { margin-left: 0; }
 }
+/* 桌面端列表没有封面图，需为固定导航栏留出高度。 */
+@media (min-width: 861px) {
+  #content .post-stream.page-list { padding-top: 72px; }
+  #content .page-list > .main-title { scroll-margin-top: 84px; }
+}
